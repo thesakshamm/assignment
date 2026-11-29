@@ -15,3 +15,5 @@ Urgent!! ", "status": "open"}, {"ticket_id": "T-103", "category": "IT", "query":
 - preocessed and performed tokenisation using the library nltk
 
 - top 5 keywords, ticket count per category were calculated and the cleaned df was transformed to json and exported to cleaned_ticket.json
+
+- fetched the 5 posts from the url
