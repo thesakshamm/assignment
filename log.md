@@ -11,3 +11,5 @@ Urgent!! ", "status": "open"}, {"ticket_id": "T-103", "category": "IT", "query":
 - set up all the files as per the guidelines
 
 - cleaned the text 
+
+- preocessed and performed tokenisation using the library nltk
