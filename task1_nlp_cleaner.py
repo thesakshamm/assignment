@@ -4,6 +4,8 @@ import numpy as np
 import nltk
 from nltk.tokenize import word_tokenize
 import string
+import os
+from collections import Counter
 
 
 nltk.download('punkt', quiet=True)
@@ -46,3 +48,32 @@ def preprocess_text(text):
 df_cleaned['processed_query'] = df_cleaned['query'].apply(preprocess_text)
 print(df_cleaned[['ticket_id', 'query', 'processed_query']])
 
+
+
+def analyze_tickets(cleaned_df):
+    
+    category_counts = cleaned_df['category'].value_counts().to_dict()
+    print("Ticket Count Per Category")
+    for category, count in category_counts.items():
+        print(f"{category}: {count}")
+    
+
+    all_words = []
+    for tokens in cleaned_df['processed_query']:
+        if isinstance(tokens, list):
+            all_words.extend(tokens)
+            
+    word_freq = Counter(all_words)
+    top_5_keywords = word_freq.most_common(5)
+    
+    print("\nTop 5 Most Frequent Keywords")
+    for word, freq in top_5_keywords:
+        print(f"{word}: {freq}")
+        
+
+    os.makedirs('data', exist_ok=True)
+    cleaned_df.to_json('data/cleaned_tickets.json', orient='records', indent=4)
+    print("\nexported")
+
+
+analyze_tickets(df_cleaned)
