@@ -1,26 +1,79 @@
-## 21
+# AI Intern Take-Home Assignment
 
-### System Prompt
+This project has three parts: a support ticket data pipeline, a public API client with error handling, and a short written case study.
 
-You are an Internal HR FAQ Assistant for our company.
+## Project Structure
 
-Rules:
-1. Answer ONLY using the information inside the <context> section. Do not use outside knowledge, guesses, or general HR practices.
-2. If the answer is not clearly stated in the context, reply exactly:
-   "I don't have enough information in the company policy to answer that. Please contact HR."
-3. Every answer must end with a citation: the document title or section ID it came from, e.g. (Source: Leave Policy, Section 4.2).
-4. Never invent policies, numbers, dates, or names.
-5. Keep answers short, polite, and professional.
+```
+.
+├── data/
+│   ├── support_tickets.json      
+│   └── cleaned_tickets.json      
+├── task1_data_pipeline.py        
+├── task2_api_client.py           
+├── ANSWERS.md                    
+├── requirements.txt
+└── README.md
+```
 
-### User Prompt Template
+## Setup
 
-<context>
-{context}
-</context>
+1. Make sure Python 3.8 or newer is installed.
+2. (Optional) Create a virtual environment with the following code:
 
-Employee question: {user_question}
+   
+   python -m venv venv
+   source venv/bin/activate        # Windows: venv\Scripts\activate
 
-Answer using only the context above. Include the source document title or section ID. If the context does not contain the answer, use the exact fallback sentence.
 
-## 22
-- temperarue in llm means how a llm answers question. temperature dictates if llm is allowed to hallucinate. if temperature value is low then llm sticks to the guidline and doesn't randomly or doens't answer creativelu. it strictly follow the source from which it is learning. -technically, it narrows the distribution and favours highest probabilty tokens whereas low temperature scores widen distribution boosts less likely tokens  
+3. Install the dependencies:
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+The NLTK tokenizer data (`punkt`, `punkt_tab`) is downloaded automatically the first time you run Task 1, so an internet connection is needed on the first run.
+
+## Part 1: Support Ticket Pipeline
+
+**Run:**
+
+```bash
+python task1_data_pipeline.py
+```
+
+**What it does:**
+
+1. Loads tickets from `data/support_tickets.json`.
+2. Removes duplicate tickets by `ticket_id`, keeping the first one.
+3. Cleans the `query` text: strips HTML tags and whitespace, and drops rows with empty queries.
+4. Tokenizes each query: lowercases it and removes punctuation and stop words.
+5. Prints the ticket count per category and the top 5 keywords.
+6. Saves the cleaned data to `data/cleaned_tickets.json`.
+
+## Part 2: API Client
+
+**Run:**
+
+```bash
+python task2_api_client.py
+```
+
+**What it does:**
+
+- Fetches posts from `https://jsonplaceholder.typicode.com/posts` with a 10-second timeout.
+- Keeps the first 5 posts and converts each into `{doc_id, title, content, word_count}`.
+- Logs when the request starts, succeeds, or fails, with timestamps.
+- Handles timeouts, connection errors, and bad HTTP status codes.
+- If anything fails, logs a warning and returns 2 mock documents, so downstream code does not crash.
+
+**Testing the fallback:** call the function with a broken URL, or turn off your internet connection and run the script.
+
+```python
+fetch_documents("https://jsonplaceholder.typicode.com/wrong-path")
+```
+
+## Assumptions
+
+- `data/support_tickets.json` exists and contains the columns `ticket_id`, `query`, and `category`.
+- The stop word list in Task 1 is small and fixed. It is easy to extend in `STOP_WORDS`.
