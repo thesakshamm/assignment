@@ -1,4 +1,4 @@
-## Scenario A: Prompt Engineering & Controlling Hallucinations
+## 21
 
 ### System Prompt
 
@@ -21,3 +21,6 @@ Rules:
 Employee question: {user_question}
 
 Answer using only the context above. Include the source document title or section ID. If the context does not contain the answer, use the exact fallback sentence.
+
+## 22
+- temperarue in llm means how a llm answers question. temperature dictates if llm is allowed to hallucinate. if temperature value is low then llm sticks to the guidline and doesn't randomly or doens't answer creativelu. it strictly follow the source from which it is learning. -technically, it narrows the distribution and favours highest probabilty tokens whereas low temperature scores widen distribution boosts less likely tokens  
