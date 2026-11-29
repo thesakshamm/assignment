@@ -1,52 +1,53 @@
+# task2_api_client.py
 
-
+import logging
 import requests
 
 URL = "https://jsonplaceholder.typicode.com/posts"
 
+logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s")
 
-def fetch_posts():
+FALLBACK_DOCUMENTS = [
+    {"doc_id": 1, "title": "Mock document one",
+     "content": "This is a fallback document.", "word_count": 5},
+    {"doc_id": 2, "title": "Mock document two",
+     "content": "This is another fallback document.", "word_count": 5},
+]
+
+
+def fetch_documents(url=URL):
+    logging.info("Request started: %s", url)
     try:
-        response = requests.get(URL, timeout=10)
-        response.raise_for_status()   
-        return response.json()       
+        response = requests.get(url, timeout=10)
+        response.raise_for_status()
+        posts = response.json()[:5]
+
+        documents = []
+        for post in posts:
+            documents.append({
+                "doc_id": post["id"],
+                "title": post["title"].strip(),
+                "content": post["body"].replace("\n", " ").strip(),
+                "word_count": len(post["body"].split()),
+            })
+
+        logging.info("Request succeeded: %d documents fetched", len(documents))
+        return documents
 
     except requests.exceptions.Timeout:
-        print("Error: The request timed out.")
+        logging.error("Request failed: timeout")
     except requests.exceptions.ConnectionError:
-        print("Error: Could not connect to the server.")
+        logging.error("Request failed: connection error")
     except requests.exceptions.HTTPError as e:
-        print(f"Error: Bad HTTP response -> {e}")
-    except ValueError:
-        print("Error: Response was not valid JSON.")
-    except requests.exceptions.RequestException as e:
-        print(f"Error: Something went wrong -> {e}")
+        logging.error("Request failed: bad status code (%s)", e)
+    except Exception as e:
+        logging.error("Request failed: %s", e)
 
-    return []
-
-
-def transform_post(post):
-    return {
-        "doc_id": post["id"],
-        "title": post["title"].strip(),
-        "content": post["body"].replace("\n", " ").strip(),
-        "word_count": len(post["body"].split()),
-    }
+    logging.warning("Returning fallback documents")
+    return FALLBACK_DOCUMENTS
 
 
-def main():
-    posts = fetch_posts()
-
-    if not posts:
-        print("No posts to process.")
-        return
-
-    first_five = posts[:5]
-    clean_posts = [transform_post(p) for p in first_five]
-
-    for doc in clean_posts:
-        print(doc)
-
-
+#fetch_documents("https://jsonplaceholder.typicode.com/wrong-path") 
 if __name__ == "__main__":
-    main()
+    for doc in fetch_documents():
+        print(doc)
