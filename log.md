@@ -12,6 +12,8 @@ Urgent!! ", "status": "open"}, {"ticket_id": "T-103", "category": "IT", "query":
 
 - cleaned the text 
 
+- add .assignmet(venv) to .gitignore
+
 - preocessed and performed tokenisation using the library nltk
 
 - top 5 keywords, ticket count per category were calculated and the cleaned df was transformed to json and exported to cleaned_ticket.json
@@ -19,3 +21,4 @@ Urgent!! ", "status": "open"}, {"ticket_id": "T-103", "category": "IT", "query":
 - fetched the 5 posts from the url
 
 - add fallback mechanism
+
